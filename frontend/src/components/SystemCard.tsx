@@ -34,7 +34,16 @@ function Stat({ label, value, sub, percent, color }: {
   )
 }
 
-export function SystemCard({ data }: { data: SystemData }) {
+function formatMaintenance(raw: string): string {
+  const m = raw.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/)
+  if (!m) return raw
+  const [, y, mo, d, h, mi] = m
+  return `${d}.${mo}.${y} ${h}:${mi}`
+}
+
+export function SystemCard({ data, lastMaintenance }: {
+  data: SystemData; lastMaintenance?: string | null
+}) {
   const uptimeDays = Math.floor((Date.now() / 1000 - data.uptime_seconds) / 86400)
   const uptimeHours = Math.floor(((Date.now() / 1000 - data.uptime_seconds) % 86400) / 3600)
 
@@ -72,6 +81,10 @@ export function SystemCard({ data }: { data: SystemData }) {
           percent={data.disk_tresor.percent}
           color="var(--color-success)"
         />
+      )}
+
+      {lastMaintenance && (
+        <Stat label="Letzte Wartung" value={formatMaintenance(lastMaintenance)} />
       )}
 
       <div className="flex justify-between pt-2" style={{ borderTop: '1px solid var(--color-border)' }}>

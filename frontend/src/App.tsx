@@ -9,6 +9,8 @@ import { FileManager } from './components/FileManager'
 import { LoginScreen } from './components/LoginScreen'
 import { TresorGate } from './components/TresorGate'
 import { InventoryCard } from './components/InventoryCard'
+import { DockerLogs } from './components/DockerLogs'
+import { MaintenanceBanner } from './components/MaintenanceBanner'
 
 function ThemeToggle() {
   const { theme, setTheme } = useTheme()
@@ -33,6 +35,7 @@ function Dashboard() {
   const { data: docker, loading: dockLoad } = useApi<any>('/docker', 5000)
   const { data: network, loading: netLoad } = useApi<any>('/network', 10000)
   const { data: inventory, loading: invLoad } = useApi<any>('/inventory', 30000)
+  const { data: maint } = useApi<any>('/maintenance', 60000)
 
   // Loading
   if (auth.isLoading) {
@@ -72,13 +75,15 @@ function Dashboard() {
         </div>
       </header>
 
+      <MaintenanceBanner />
+
       <main className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
         {sysLoad ? (
           <div className="hud-card p-6">
             <p style={{ color: 'var(--color-text-muted)' }}>Loading system data...</p>
           </div>
         ) : system ? (
-          <SystemCard data={system} />
+          <SystemCard data={system} lastMaintenance={maint?.last_upgrade} />
         ) : null}
 
         {dockLoad ? (
@@ -95,6 +100,13 @@ function Dashboard() {
           </div>
         ) : network?.interfaces ? (
           <NetworkCard interfaces={network.interfaces} />
+        ) : null}
+
+        {/* Container Logs (volle Breite) */}
+        {docker?.containers ? (
+          <div className="md:col-span-2 lg:col-span-3">
+            <DockerLogs containers={docker.containers} />
+          </div>
         ) : null}
 
         {/* Server-Inventar (über dem Tresor) */}

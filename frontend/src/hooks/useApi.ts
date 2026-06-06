@@ -2,12 +2,19 @@ import { useState, useEffect } from 'react'
 
 const API_BASE = '/api'
 
-export function useApi<T>(endpoint: string, interval = 5000) {
+export function useApi<T>(endpoint: string | null, interval = 5000) {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!endpoint) {
+      setData(null)
+      setError(null)
+      setLoading(false)
+      return
+    }
+
     let active = true
 
     async function fetchData() {
