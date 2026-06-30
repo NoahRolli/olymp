@@ -1,0 +1,15 @@
+# ntfy (Panoptes) server config.
+# Copy to ../server.yml on the server and fill in real values.
+# Generate web-push keys with: docker exec panoptes ntfy webpush keys
+base-url: "https://your-domain.duckdns.org"
+listen-http: ":80"
+behind-proxy: true
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "deny-all"
+cache-file: "/var/lib/ntfy/cache.db"
+
+# Web Push (background notifications). Keys are SECRET - never commit real values.
+web-push-public-key: "REPLACE_ME"
+web-push-private-key: "REPLACE_ME"
+web-push-file: "/var/lib/ntfy/webpush.db"
+web-push-email-address: "REPLACE_ME"

@@ -53,3 +53,8 @@ Pallas_Olymp_Deployment_Handoff.md
 # === DuckDNS ===
 duck.log
 duckdns/
+
+# === Infra: echte Config-Files nie committen, nur *.example ===
+infra/**/server.yml
+infra/**/Caddyfile
+infra/**/.env

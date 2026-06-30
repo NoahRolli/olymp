@@ -1,0 +1,8 @@
+# Reverse proxy with automatic HTTPS via Let's Encrypt (DNS-01 challenge, DuckDNS).
+# Copy to ../Caddyfile on the server and fill in your real domain.
+your-domain.duckdns.org {
+    reverse_proxy panoptes:80
+    tls {
+        dns duckdns {env.DUCKDNS_TOKEN}
+    }
+}
