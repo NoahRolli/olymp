@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      '/api': 'http://192.168.0.10:8000'
+      // Adresse des Dashboards, z. B. NOUS_API=https://... npm run dev
+      '/api': { target: process.env.NOUS_API ?? 'http://localhost:8000', changeOrigin: true }
     }
   }
 })

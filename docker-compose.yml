@@ -3,11 +3,18 @@ services:
     build: .
     container_name: olymp-dashboard
     restart: unless-stopped
-    ports:
-      - "8000:8000"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /mnt/tresor:/mnt/tresor
       - ./frontend-dist:/frontend:ro
       - /etc/olymp:/etc/olymp:ro
     privileged: false
+    # Kein veröffentlichter Port: erreichbar nur über Caddy im Netz nous_edge
+    networks:
+      - default
+      - nous
+
+networks:
+  nous:
+    name: nous_edge
+    external: true

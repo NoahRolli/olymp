@@ -6,3 +6,23 @@ your-domain.duckdns.org {
         dns duckdns {env.DUCKDNS_TOKEN}
     }
 }
+
+# Interner HA-Proxy für das Nous-Dashboard: nur lesen, nur der Lüfterzustand.
+# Port 8125 NICHT veröffentlichen. Subnetz: docker network inspect nous_edge
+http://:8125 {
+	@read {
+		remote_ip <NOUS_EDGE_SUBNET>
+		method GET
+		path /api/states/switch.thoth_fan
+	}
+	handle @read {
+		reverse_proxy <HOME_ASSISTANT_IP>:8123 {
+			header_up Authorization "Bearer {env.HA_TOKEN}"
+			header_up -Cookie
+			header_up -X-Forwarded-For
+			header_up -X-Forwarded-Proto
+			header_up -X-Forwarded-Host
+		}
+	}
+	respond 403
+}

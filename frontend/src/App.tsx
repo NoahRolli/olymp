@@ -11,6 +11,9 @@ import { TresorGate } from './components/TresorGate'
 import { InventoryCard } from './components/InventoryCard'
 import { DockerLogs } from './components/DockerLogs'
 import { MaintenanceBanner } from './components/MaintenanceBanner'
+import { NodeCard } from './components/NodeCard'
+import type { NodeInfo } from './components/NodeCard'
+import type { FanInfo } from './components/FanAnswer'
 
 function ThemeToggle() {
   const { theme, setTheme } = useTheme()
@@ -35,6 +38,8 @@ function Dashboard() {
   const { data: docker, loading: dockLoad } = useApi<any>('/docker', 5000)
   const { data: network, loading: netLoad } = useApi<any>('/network', 10000)
   const { data: inventory, loading: invLoad } = useApi<any>('/inventory', 30000)
+  const { data: nodes } = useApi<{ nodes: NodeInfo[] }>('/nodes', 5000)
+  const { data: fan } = useApi<FanInfo>('/nodes/thoth/fan', 5000)
   const { data: maint } = useApi<any>('/maintenance', 60000)
 
   // Loading
@@ -56,7 +61,7 @@ function Dashboard() {
     <div className="min-h-screen hud-grid-bg">
       <header className="p-6 flex justify-between items-center" style={{ borderBottom: '1px solid var(--color-border)' }}>
         <div>
-          <h1 className="hud-title text-2xl text-glow">Olymp</h1>
+          <h1 className="hud-title text-2xl text-glow">Nous</h1>
           <p style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem' }}>
             Infrastructure Dashboard
           </p>
@@ -78,6 +83,13 @@ function Dashboard() {
       <MaintenanceBanner />
 
       <main className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
+        {/* Nodes, die per Agent melden (volle Breite) */}
+        {nodes?.nodes.map((node) => (
+          <div key={node.name} className="md:col-span-2 lg:col-span-3">
+            <NodeCard node={node} fan={node.name === 'thoth' ? fan : null} />
+          </div>
+        ))}
+
         {sysLoad ? (
           <div className="hud-card p-6">
             <p style={{ color: 'var(--color-text-muted)' }}>Loading system data...</p>
@@ -133,7 +145,7 @@ function Dashboard() {
       </main>
 
       <footer className="p-4 text-center" style={{ color: 'var(--color-text-muted)', fontSize: '0.7rem' }}>
-        Projekt Olymp · prometheus@olymp · {new Date().toLocaleDateString('de-CH')}
+        Projekt Nous · prometheus@olymp · {new Date().toLocaleDateString('de-CH')}
       </footer>
     </div>
   )

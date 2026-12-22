@@ -52,7 +52,7 @@ class LoginResponse(BaseModel):
 COOKIE_SETTINGS = {
     "httponly": True,       # Nicht per JavaScript auslesbar (XSS-Schutz)
     "samesite": "strict",   # Kein Cross-Site (CSRF-Schutz)
-    "secure": False,        # False weil HTTP im LAN (kein HTTPS nötig hinter VPN)
+    "secure": True,         # Nur über HTTPS (Caddy)
     "path": "/",
 }
 

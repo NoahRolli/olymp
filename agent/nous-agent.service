@@ -1,0 +1,35 @@
+[Unit]
+Description=Nous-Agent (Kennzahlen an das Nous-Dashboard)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/nous-agent/nous_agent.py
+EnvironmentFile=/etc/nous-agent/agent.env
+LoadCredential=token:/etc/nous-agent/token
+Restart=always
+RestartSec=15
+
+# Eigener Wegwerf-Benutzer. Die Gruppe docker braucht es für die Containerliste;
+# sie ist mächtig, darum der Rest so eng wie möglich.
+DynamicUser=yes
+SupplementaryGroups=docker
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+MemoryMax=128M
+CPUQuota=20%
+
+[Install]
+WantedBy=multi-user.target
