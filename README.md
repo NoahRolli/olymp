@@ -71,6 +71,7 @@ docker compose up -d --build
 
 To add a machine, follow [agent/README.md](agent/README.md).
 
-## License
+## Copyright
 
-For personal and educational use.
+© 2026 Noah Rolli. All rights reserved. The code is public so that you can read
+it. Please ask me before you copy, change or use it.
