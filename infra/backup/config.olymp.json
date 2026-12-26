@@ -1,0 +1,33 @@
+{
+  "target": "nousbackup@192.0.2.1",
+  "port": 22,
+  "require_mount": "/mnt/tresor",
+  "tmp": "/mnt/tresor",
+  "sources": [
+    "/mnt/tresor",
+    "/etc/olymp",
+    "/home/prometheus/caddy",
+    "/home/prometheus/pallas/backend/journal/journal_key.salt",
+    "/home/prometheus/pallas/backend/journal/journal_password.hash"
+  ],
+  "optional": [
+    "/home/prometheus/panoptes",
+    "/home/prometheus/duckdns",
+    "/home/prometheus/pallas/docker-compose.yml",
+    "/home/prometheus/pallas/docker-compose.override.yml",
+    "/home/prometheus/olymp-dashboard/docker-compose.yml",
+    "/home/prometheus/olymp-dashboard/.env",
+    "/home/prometheus/wohnung-twin/docker-compose.yml",
+    "/home/prometheus/wohnung-twin/docker-compose.override.yml",
+    "/home/prometheus/wohnung-twin/.env"
+  ],
+  "exclude": [
+    "/mnt/tresor/lost+found*",
+    "/mnt/tresor/.nous-backup-*",
+    "/mnt/tresor/pallas/backups/*",
+    "/mnt/tresor/pallas/data/pallas.db.bak*",
+    "/mnt/tresor/pallas/data/pallas.db.pre-*",
+    "/mnt/tresor/pallas/data/pallas-*.db*",
+    "/mnt/tresor/pallas/data/ml_phase1.db.bak*"
+  ]
+}

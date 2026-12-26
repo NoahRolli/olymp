@@ -1,0 +1,25 @@
+[Unit]
+Description=Nous-Backup: verschlüsselte Sicherung nach Thoth
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/lib/nous-backup/nous_backup.py
+Environment=PATH=/usr/local/lib/nous-backup:/usr/bin:/bin
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=3h
+# root nur zum Lesen aller Daten. Schreiben nur auf dem Datenlaufwerk: Dort liegen die
+# Zwischenkopien, und SQLite braucht seine -shm-Datei zum sauberen Lesen.
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/etc/nous-backup -/mnt/tresor -/mnt/ha-data
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_CHOWN CAP_FOWNER

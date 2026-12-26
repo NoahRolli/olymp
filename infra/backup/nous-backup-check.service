@@ -1,0 +1,12 @@
+[Unit]
+Description=Nous-Backup: meldet fehlende Sicherungen
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/lib/nous-backup/check_age.py olymp talos
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes

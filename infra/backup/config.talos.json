@@ -1,0 +1,23 @@
+{
+  "target": "nousbackup@192.0.2.1",
+  "port": 22,
+  "require_mount": "/mnt/ha-data",
+  "tmp": "/mnt/ha-data",
+  "sources": ["/mnt/ha-data"],
+  "optional": [
+    "/home/prometheus/nous-smarthome",
+    "/home/prometheus/esphome",
+    "/home/prometheus/metis-deploy",
+    "/home/prometheus/music-assistant",
+    "/etc/metis",
+    "/etc/nous-panel"
+  ],
+  "exclude": [
+    "/mnt/ha-data/lost+found*",
+    "/mnt/ha-data/.nous-backup-*",
+    "*/assist_rec/*",
+    "*/.esphome/*",
+    "*/.cache/*",
+    "*/__pycache__/*"
+  ]
+}

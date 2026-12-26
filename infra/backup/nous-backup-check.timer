@@ -1,0 +1,9 @@
+[Unit]
+Description=Nous-Backup: tägliche Kontrolle
+
+[Timer]
+OnCalendar=*-*-* 10:00:00 Europe/Zurich
+Persistent=true
+
+[Install]
+WantedBy=timers.target
