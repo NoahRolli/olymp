@@ -87,7 +87,7 @@ async def api_login(body: LoginRequest, request: Request, response: Response):
             **COOKIE_SETTINGS,
         )
 
-        return LoginResponse(success=True, message="Willkommen auf dem Olymp.")
+        return LoginResponse(success=True, message="Willkommen bei Nous.")
 
     except AccountLockedError as e:
         raise HTTPException(

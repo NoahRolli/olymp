@@ -4,6 +4,8 @@
 :root {
   --color-primary: #00d4ff;
   --color-primary-dim: #00d4ff80;
+  /* Älterer Name, u. a. im Tresor und in den Logs benutzt: folgt immer dem Theme */
+  --color-accent: var(--color-primary);
   --color-primary-glow: 0 0 20px rgba(0, 212, 255, 0.3);
   --color-primary-glow-strong: 0 0 30px rgba(0, 212, 255, 0.5);
 
