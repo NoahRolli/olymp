@@ -302,7 +302,7 @@ export function FileManager() {
       <div className="space-y-1 min-h-[200px]"
         onDragOver={(e) => { e.preventDefault(); setDragOver('__root__') }}
         onDragLeave={handleDragLeave} onDrop={handleFileDrop}
-        style={{ background: dragOver === '__root__' ? 'rgba(0,212,255,0.05)' : 'transparent', borderRadius: '6px', transition: 'background 0.2s' }}>
+        style={{ background: dragOver === '__root__' ? 'rgba(92,186,245,0.08)' : 'transparent', borderRadius: '6px', transition: 'background 0.2s' }}>
         {loading ? (
           <p style={{ color: 'var(--color-text-muted)', padding: '2rem', textAlign: 'center' }}>Laden...</p>
         ) : items.length === 0 ? (
@@ -318,7 +318,7 @@ export function FileManager() {
               onDrop={(e) => item.type === 'folder' ? handleDrop(e, item.path) : undefined}
               className="flex items-center justify-between p-3 rounded-md cursor-grab active:cursor-grabbing group"
               style={{
-                background: dragOver === item.path ? 'rgba(0,212,255,0.15)' : 'var(--color-bg-deep)',
+                background: dragOver === item.path ? 'rgba(92,186,245,0.18)' : 'var(--color-bg-deep)',
                 border: dragOver === item.path ? '1px solid var(--color-primary)' : '1px solid transparent',
                 transition: 'all 0.2s',
               }}>
@@ -395,7 +395,7 @@ export function FileManager() {
           zIndex: 1000, padding: '2rem',
         }} onClick={closePreview}>
           <div style={{
-            background: 'var(--color-bg, #0a0e17)', borderRadius: '8px',
+            background: 'var(--color-bg-surface)', borderRadius: '8px',
             border: '1px solid var(--color-border)', maxWidth: '900px',
             maxHeight: '80vh', width: '100%', overflow: 'hidden',
             display: 'flex', flexDirection: 'column',

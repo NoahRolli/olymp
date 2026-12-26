@@ -31,7 +31,7 @@ interface NetInterface {
   ip: string
 }
 
-interface InventoryData {
+export interface InventoryData {
   hardware: {
     hostname: string
     model: string
@@ -49,37 +49,12 @@ interface InventoryData {
   interfaces: NetInterface[]
 }
 
-import { useState } from 'react'
-
 export function InventoryCard({ data }: { data: InventoryData }) {
-  const [expanded, setExpanded] = useState(false)
-
   return (
-    <div className="hud-card p-6 md:col-span-2 lg:col-span-3">
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between"
-        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
-      >
-        <h2 className="hud-title text-base" style={{ margin: 0 }}>
-          <span style={{ color: 'var(--color-accent)', marginRight: '0.5rem' }}>⬡</span>
-          Server-Inventar
-        </h2>
-        <span style={{
-          color: 'var(--color-text-muted)',
-          fontSize: '0.75rem',
-          fontFamily: 'var(--font-heading)',
-          transition: 'transform 0.2s',
-          transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-        }}>
-          ▼
-        </span>
-      </button>
-
-      {expanded && (
-        <div className="animate-fade-in" style={{ marginTop: '1.2rem' }}>
+    <div className="hud-card p-6">
+        <div className="animate-fade-in">
           {/* Hardware */}
-          <Section title="HARDWARE">
+          <Section title="Hardware">
             <Row label="Hostname" value={data.hardware.hostname} />
             <Row label="Modell" value={data.hardware.model} />
             <Row label="CPU" value={data.hardware.cpu} />
@@ -87,7 +62,7 @@ export function InventoryCard({ data }: { data: InventoryData }) {
           </Section>
 
           {/* Speicher */}
-          <Section title="SPEICHER">
+          <Section title="Speicher">
             {data.hardware.disks.map((d, i) => (
               <Row
                 key={i}
@@ -99,13 +74,13 @@ export function InventoryCard({ data }: { data: InventoryData }) {
           </Section>
 
           {/* Betriebssystem */}
-          <Section title="BETRIEBSSYSTEM">
+          <Section title="Betriebssystem">
             <Row label="Distribution" value={data.os.distribution} />
             <Row label="Kernel" value={data.os.kernel} />
           </Section>
 
           {/* Docker-Container */}
-          <Section title="DOCKER-CONTAINER">
+          <Section title="Docker-Container">
             {data.containers.length > 0 ? (
               data.containers.map((c, i) => (
                 <div key={i} style={{
@@ -137,7 +112,7 @@ export function InventoryCard({ data }: { data: InventoryData }) {
 
           {/* Docker Images */}
           {data.images && data.images.length > 0 && (
-            <Section title="DOCKER-IMAGES">
+            <Section title="Docker-Images">
               {data.images.map((img, i) => (
                 <Row key={i} label={img.tag} value={`${img.size_mb} MB`} />
               ))}
@@ -145,7 +120,7 @@ export function InventoryCard({ data }: { data: InventoryData }) {
           )}
 
           {/* Dienste */}
-          <Section title="DIENSTE">
+          <Section title="Dienste">
             {data.services.map((s, i) => (
               <Row
                 key={i}
@@ -157,13 +132,12 @@ export function InventoryCard({ data }: { data: InventoryData }) {
           </Section>
 
           {/* Netzwerk */}
-          <Section title="NETZWERK">
+          <Section title="Netzwerk">
             {data.interfaces.map((iface, i) => (
               <Row key={i} label={iface.name} value={iface.ip} />
             ))}
           </Section>
         </div>
-      )}
     </div>
   )
 }
@@ -172,8 +146,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <div style={{ marginBottom: '1rem' }}>
       <h3 style={{
-        fontSize: '0.65rem',
-        letterSpacing: '0.15em',
+        fontSize: '0.8rem',
+        fontWeight: 600,
         color: 'var(--color-accent)',
         marginBottom: '0.5rem',
         fontFamily: 'var(--font-heading)',

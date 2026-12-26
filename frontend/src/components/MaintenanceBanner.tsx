@@ -23,24 +23,11 @@ export function MaintenanceBanner() {
     messages.push(`${updates} Update${updates === 1 ? '' : 's'} verfügbar${sec}`)
   }
 
-  const urgent = reboot || security > 0
-  const color = urgent ? 'var(--color-danger)' : 'var(--color-accent)'
+  const color = reboot || security > 0 ? 'var(--color-warning)' : 'var(--color-border)'
 
   return (
-    <div
-      className="px-6 py-3 flex items-center gap-3 animate-fade-in"
-      style={{ borderBottom: `1px solid ${color}`, background: 'var(--color-bg-deep)' }}
-    >
-      <span
-        className="w-2 h-2 rounded-full animate-glow-pulse"
-        style={{ background: color, flexShrink: 0 }}
-      />
-      <span style={{ color, fontFamily: 'var(--font-heading)', fontSize: '0.75rem', letterSpacing: '0.1em' }}>
-        WARTUNG
-      </span>
-      <span style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>
-        {messages.join('   ·   ')}
-      </span>
-    </div>
+    <p role="status" className="px-5 py-3" style={{ border: `1px solid ${color}`, background: 'var(--color-bg-surface)', fontWeight: 500 }}>
+      Olymp: {messages.join(' · ')}
+    </p>
   )
 }

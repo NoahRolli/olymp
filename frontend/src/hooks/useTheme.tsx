@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
 
 export const THEMES = {
+  eos: 'Eos',
   hud: 'HUD',
   professional: 'Professional',
 } as const
@@ -16,7 +17,7 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | null>(null)
 
-const STORAGE_KEY = 'pallas-theme'
+const STORAGE_KEY = 'nous-theme'
 
 function applyTheme(theme: ThemeKey) {
   document.documentElement.setAttribute('data-theme', theme)
@@ -26,7 +27,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeKey>(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored && stored in THEMES) return stored as ThemeKey
-    return 'hud'
+    return 'eos'
   })
 
   useEffect(() => {

@@ -1,17 +1,17 @@
-import { FanAnswer } from './FanAnswer'
-import type { FanInfo } from './FanAnswer'
+// NodeCard — Kachel eines Servers auf der Übersicht. Antippen zeigt unten die Details.
 
 interface Usage { total_bytes: number; used_bytes: number }
-interface NodeMetrics {
+export interface NodeMetrics {
   cpu_percent: number
   cpu_count: number
   gpu_percent: number | null
   temperature_c: number | null
   memory: Usage
   disk: Usage
+  vault?: Usage | null // nur Olymp: die Tresor-Platte
   uptime_seconds: number
   containers: { name: string; state: string; status: string; cpu_percent: number | null }[] | null
-  processes: { name: string; cpu_percent: number }[]
+  processes: { name: string; cpu_percent: number }[] | null
 }
 export interface NodeInfo {
   name: string
@@ -20,112 +20,78 @@ export interface NodeInfo {
   metrics: NodeMetrics | null
 }
 
-const TOP_CONTAINERS = 5
-const muted = { color: 'var(--color-text-muted)', fontSize: '0.7rem' }
-const gb = (bytes: number) => (bytes / 1024 ** 3).toFixed(1)
+const ROLES: Record<string, string> = {
+  olymp: 'Dienste und Tresor',
+  thoth: 'Sprache und KI-Modelle',
+  talos: 'Home Assistant und Panel',
+  aigis: 'VPN',
+}
+
+export const nodeTitle = (name: string) => name.charAt(0).toUpperCase() + name.slice(1)
+const muted = { color: 'var(--color-text-muted)', fontSize: '0.875rem' }
+const gb = (bytes: number) => {
+  const n = bytes / 1024 ** 3
+  return n.toLocaleString('de-CH', { maximumFractionDigits: n < 10 ? 1 : 0 })
+}
+const share = (u: Usage) => (u.total_bytes ? (u.used_bytes / u.total_bytes) * 100 : 0)
 
 function Meter({ label, value, percent }: { label: string; value: string; percent: number }) {
   const color = percent > 90 ? 'var(--color-danger)'
-    : percent > 80 ? 'var(--color-warning)' : 'var(--color-primary)'
+    : percent > 80 ? 'var(--color-warning)' : null
   return (
-    <div className="space-y-2">
-      <div className="flex justify-between items-baseline">
-        <span style={{ color: 'var(--color-text-secondary)', fontSize: '0.75rem' }}>{label}</span>
-        <span className="text-glow font-mono text-sm">{value}</span>
-      </div>
-      <div className="w-full h-2 rounded-full" style={{ background: 'var(--color-bg-deep)' }}>
-        <div className="h-2 rounded-full transition-all duration-500"
-          style={{ width: `${Math.min(percent, 100)}%`, background: color }} />
-      </div>
-    </div>
-  )
-}
-
-function Load({ name, percent }: { name: string; percent: number | null }) {
-  return (
-    <li className="flex justify-between gap-3 font-mono" style={{ fontSize: '0.75rem' }}>
-      <span className="truncate">{name}</span>
-      <span style={{ color: 'var(--color-text-secondary)' }}>
-        {percent === null ? '–' : `${percent.toFixed(1)}%`}
+    <span className="flex flex-col gap-1.5">
+      <span className="flex justify-between gap-3" style={{ fontSize: '0.875rem', fontVariantNumeric: 'tabular-nums' }}>
+        <span style={{ color: 'var(--color-text-muted)' }}>{label}</span>
+        <span style={{ color: color ?? 'var(--color-text-primary)' }}>{value}</span>
       </span>
-    </li>
+      <span className="block h-1.5" style={{ background: 'var(--color-border)' }}>
+        <span className="block h-1.5 transition-all duration-500"
+          style={{ width: `${Math.min(percent, 100)}%`, background: color ?? 'var(--color-primary)' }} />
+      </span>
+    </span>
   )
 }
 
-function Metrics({ m }: { m: NodeMetrics }) {
-  const running = m.containers?.filter((c) => c.state === 'running') ?? []
-  const stopped = m.containers?.filter((c) => c.state !== 'running') ?? []
-  const memory = (m.memory.used_bytes / m.memory.total_bytes) * 100
-  const disk = (m.disk.used_bytes / m.disk.total_bytes) * 100
-
+function Meters({ m }: { m: NodeMetrics }) {
+  const of = (u: Usage) => `${gb(u.used_bytes)} von ${gb(u.total_bytes)} GB`
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div className="space-y-4">
-        <Meter label={`CPU (${m.cpu_count} Threads)`} value={`${m.cpu_percent}%`} percent={m.cpu_percent} />
-        {m.gpu_percent !== null && (
-          <Meter label="GPU" value={`${m.gpu_percent}%`} percent={m.gpu_percent} />
-        )}
-        <Meter label="RAM" value={`${gb(m.memory.used_bytes)} / ${gb(m.memory.total_bytes)} GB`} percent={memory} />
-        <Meter label="Disk" value={`${gb(m.disk.used_bytes)} / ${gb(m.disk.total_bytes)} GB`} percent={disk} />
-      </div>
-
-      <div className="space-y-2">
-        <h3 style={{ color: 'var(--color-text-secondary)', fontSize: '0.75rem' }}>
-          Container{m.containers && ` (${running.length} aktiv)`}
-        </h3>
-        {m.containers === null ? (
-          <p style={{ color: 'var(--color-warning)', fontSize: '0.75rem' }}>Docker ist nicht lesbar.</p>
-        ) : (
-          <ul className="space-y-1">
-            {running.slice(0, TOP_CONTAINERS).map((c) => (
-              <Load key={c.name} name={c.name} percent={c.cpu_percent} />
-            ))}
-          </ul>
-        )}
-        {stopped.length > 0 && (
-          <p style={muted}>Gestoppt: {stopped.map((c) => c.name).join(', ')}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <h3 style={{ color: 'var(--color-text-secondary)', fontSize: '0.75rem' }}>Prozesse ausserhalb von Docker</h3>
-        <ul className="space-y-1">
-          {m.processes.map((p) => <Load key={p.name} name={p.name} percent={p.cpu_percent} />)}
-        </ul>
-        <p style={muted}>
-          Läuft seit {Math.floor(m.uptime_seconds / 86400)}d {Math.floor((m.uptime_seconds % 86400) / 3600)}h
-        </p>
-      </div>
-    </div>
+    <>
+      <Meter label="CPU" value={`${Math.round(m.cpu_percent)} %`} percent={m.cpu_percent} />
+      {m.gpu_percent !== null && (
+        <Meter label="GPU" value={`${Math.round(m.gpu_percent)} %`} percent={m.gpu_percent} />
+      )}
+      <Meter label="RAM" value={of(m.memory)} percent={share(m.memory)} />
+      <Meter label="Disk" value={of(m.disk)} percent={share(m.disk)} />
+      {m.vault && <Meter label="Tresor" value={of(m.vault)} percent={share(m.vault)} />}
+    </>
   )
 }
 
-export function NodeCard({ node, fan }: { node: NodeInfo; fan?: FanInfo | null }) {
-  const color = node.online ? 'var(--color-success)' : 'var(--color-danger)'
+export function NodeCard({ node, selected, onSelect }: {
+  node: NodeInfo; selected: boolean; onSelect: () => void
+}) {
+  // Alte Werte nicht als aktuell zeigen
+  const m = node.online ? node.metrics : null
   const seen = node.last_seen
-    ? `zuletzt ${new Date(node.last_seen * 1000).toLocaleString('de-CH')}`
-    : 'noch nie gemeldet'
-  const temperature = node.metrics?.temperature_c
+    ? `Offline, zuletzt ${new Date(node.last_seen * 1000).toLocaleString('de-CH')}`
+    : 'Offline'
 
   return (
-    <section className="hud-card p-6 space-y-5 animate-fade-in">
-      <div className="flex justify-between items-center gap-4">
-        <h2 className="hud-title text-sm" style={{ color: 'var(--color-primary)' }}>{node.name}</h2>
-        <div className="flex items-center gap-4">
-          {node.online && temperature != null && (
-            <span className="text-glow font-mono text-xl">{temperature.toFixed(1)}°C</span>
-          )}
-          <span className="flex items-center gap-2" style={{ color, fontSize: '0.75rem' }}>
-            <span className="w-2 h-2 rounded-full" style={{ background: color }} />
-            {node.online ? 'Online' : `Offline, ${seen}`}
+    <button type="button" onClick={onSelect} aria-pressed={selected} className="hud-card nous-node">
+      <span className="flex w-full items-start justify-between gap-3">
+        <span>
+          <span className="block" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{nodeTitle(node.name)}</span>
+          <span className="block" style={muted}>{ROLES[node.name] ?? 'Server'}</span>
+        </span>
+        {m?.temperature_c != null && (
+          <span className="whitespace-nowrap" style={{ fontSize: '1.75rem', fontWeight: 600, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+            {Math.round(m.temperature_c)} °C
           </span>
-        </div>
-      </div>
-
-      {fan && <FanAnswer fan={fan} />}
-
-      {/* Alte Werte nicht als aktuell zeigen */}
-      {node.online && node.metrics && <Metrics m={node.metrics} />}
-    </section>
+        )}
+      </span>
+      {m ? <Meters m={m} /> : (
+        <span style={{ color: 'var(--color-danger)', fontSize: '0.875rem' }}>{node.online ? 'Noch keine Werte' : seen}</span>
+      )}
+    </button>
   )
 }

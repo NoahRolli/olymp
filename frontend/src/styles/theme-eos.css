@@ -1,0 +1,209 @@
+/* Eos — Theme für Nous (Eos 8, gleiche Farben und Formen wie in Pallas)
+   Ein einziges Blau (#5cbaf5) in verschiedenen Stärken auf fast schwarzem Grund,
+   Bernstein nur für Auswahl und Warnungen. Ruhender Boden mit Horizont (EosBackground.tsx),
+   Chrom-Schriftzug nur für die grossen Titel, sonst Inter. Aktiv über data-theme="eos" */
+
+/* ============================================
+   Design-Tokens
+   ============================================ */
+/* :root davor: index.css setzt die HUD-Werte später auf :root, sonst gewinnen diese */
+:root[data-theme="eos"] {
+  color-scheme: dark;
+
+  --eos-blue: 92, 186, 245;
+  --eos-chrome: linear-gradient(180deg, #ffffff 0%, #c7e6fa 38%, #387298 52%, #5cbaf5 68%, #ffffff 100%);
+
+  --color-primary: #5cbaf5;
+  --color-primary-dim: rgba(var(--eos-blue), 0.5);
+  --color-primary-glow: none;
+  --color-primary-glow-strong: none;
+
+  --color-bg-deep: #02060c;
+  --color-bg-base: #050b13;
+  --color-bg-surface: #07111a;
+  --color-bg-elevated: #0c1a26;
+
+  --color-border: #244a65;
+  --color-border-glow: rgba(var(--eos-blue), 0.55);
+
+  --color-text-primary: #eaf4fc;
+  --color-text-secondary: #c7d0d8;
+  --color-text-muted: #aeb6be;
+
+  --color-success: #5cbaf5;
+  --color-warning: #ffb65c;
+  --color-danger: #ff8080;
+
+  --font-heading: 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  --glow-opacity: 0;
+  --card-blur: 0px;
+}
+
+/* Grund nur auf <html>: eine Farbe auf <body> läge über dem Boden */
+[data-theme="eos"] { background-color: #02060c; }
+[data-theme="eos"] body { background-color: transparent; }
+[data-theme="eos"] .hud-grid-bg {
+  background-color: transparent !important; /* schlägt den Inline-Style in Layout und Login */
+  background-image: none;
+}
+/* Dunkler Saum, damit Text direkt über dem Gitter lesbar bleibt */
+[data-theme="eos"] main { text-shadow: 0 0 3px #02060c, 0 0 6px #02060c, 0 0 10px #02060c; }
+/* Überall eckig, runde Punkte (rounded-full) bleiben rund */
+[data-theme="eos"] :is(.rounded, .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl) { border-radius: 0; }
+[data-theme="eos"] ::selection { background: rgba(var(--eos-blue), 0.35); color: #ffffff; }
+
+/* ============================================
+   Titel: Chrom nur für die grossen, der Rest ruhig
+   ============================================ */
+[data-theme="eos"] .hud-title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-theme="eos"] .text-glow { color: var(--color-text-primary); text-shadow: none; }
+
+[data-theme="eos"] h1:is(.text-2xl, .text-3xl, .text-5xl) {
+  font-family: 'Orbitron', 'Arial Black', sans-serif !important;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: transparent !important; /* schlägt feste Farben im JSX */
+  background: var(--eos-chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 7px rgba(var(--eos-blue), 0.4));
+}
+/* Seitentitel deutlich grösser als das Logo in der Sidebar */
+[data-theme="eos"] main h1:is(.text-2xl, .text-3xl) {
+  font-size: clamp(1.9rem, 3.4vw, 3.25rem);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================
+   Komponenten
+   ============================================ */
+[data-theme="eos"] .hud-card {
+  background: var(--color-bg-surface);
+  border-radius: 0;
+  backdrop-filter: none;
+}
+[data-theme="eos"] .hud-card:hover { box-shadow: none; }
+
+[data-theme="eos"] .hud-btn {
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  border-radius: 0;
+  background: var(--color-bg-surface);
+  border: 1px solid #3a7296;
+}
+[data-theme="eos"] .hud-btn { font-size: 0.875rem; }
+[data-theme="eos"] .hud-btn:hover {
+  background: var(--color-bg-elevated);
+  border-color: var(--color-primary);
+  box-shadow: none;
+}
+[data-theme="eos"] .hud-btn-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #02060c;
+  font-weight: 600;
+  text-shadow: none;
+}
+[data-theme="eos"] .hud-btn-primary:hover { background: #8accf8; border-color: #8accf8; }
+[data-theme="eos"] .hud-btn-primary:disabled {
+  background: var(--color-bg-elevated);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  opacity: 0.75;
+}
+[data-theme="eos"] .hud-btn-danger { color: var(--color-danger); border-color: rgba(255, 128, 128, 0.5); }
+[data-theme="eos"] .hud-btn-danger:hover { background: rgba(255, 128, 128, 0.12); border-color: var(--color-danger); }
+
+[data-theme="eos"] .hud-input {
+  border-radius: 0;
+  background-color: var(--color-bg-base);
+  border-color: #3a7296;
+}
+[data-theme="eos"] .hud-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+
+[data-theme="eos"] .hud-tab {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  border-radius: 0;
+  color: var(--color-text-secondary);
+}
+[data-theme="eos"] .hud-tab:hover { color: #ffffff; background: rgba(var(--eos-blue), 0.08); }
+[data-theme="eos"] .hud-tab-active {
+  color: #ffffff;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+
+[data-theme="eos"] .animate-glow-pulse { animation: none; }
+
+/* Tresor: eigene feste Farben in TresorGate.tsx auf das Theme bringen */
+[data-theme="eos"] .tresor-title { font-weight: 600; letter-spacing: 0; color: var(--color-text-primary); }
+[data-theme="eos"] :is(.input-label, .tresor-info) { letter-spacing: 0; opacity: 1; font-size: 0.8rem; }
+[data-theme="eos"] .tresor-unlock-btn { color: #02060c; background: var(--color-primary); font-weight: 600; text-shadow: none; }
+[data-theme="eos"] .tresor-unlock-btn:hover:not(:disabled) { background: #8accf8; }
+[data-theme="eos"] .tresor-unlock-btn:disabled { color: var(--color-text-muted); background: var(--color-bg-elevated); opacity: 0.75; }
+[data-theme="eos"] :is(.tresor-error, .tresor-timer-badge, .tresor-lock-btn) { border-radius: 0; letter-spacing: 0; }
+[data-theme="eos"] .tresor-timer-badge { background: var(--color-bg-surface); }
+[data-theme="eos"] .tresor-timer-badge.timer-ok { color: var(--color-text-primary); border-color: var(--color-border); }
+[data-theme="eos"] .tresor-timer-badge.timer-warning { color: #ffc780; border-color: var(--color-warning); }
+[data-theme="eos"] .tresor-timer-badge.timer-critical { color: var(--color-danger); border-color: var(--color-danger); }
+[data-theme="eos"] .tresor-countdown { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+
+/* ============================================
+   Hintergrund (EosBackground.tsx)
+   ============================================ */
+.eos-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.eos-bg__sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 78% at 50% 100%, rgba(92, 186, 245, 0.13), rgba(92, 186, 245, 0) 100%);
+}
+.eos-bg__floor {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  fill: none;
+  stroke: #5cbaf5;
+  stroke-opacity: 0.35;
+  /* Gegen den Horizont ausblenden, sonst flimmern die dichten Linien */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.35) 70px, #000 224px);
+  mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.35) 70px, #000 224px);
+}
+.eos-bg__horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #5cbaf5;
+  box-shadow: 0 0 14px 1px rgba(92, 186, 245, 0.45);
+}
+
+/* Seitenleiste: der Punkt vor der aktiven Seite hat den Verlauf der Titel */
+[data-theme="eos"] .nous-nav[aria-current="page"]::before {
+  background: linear-gradient(180deg, #ffffff 0%, #5cbaf5 45%, #387298 100%);
+  box-shadow: 0 0 7px rgba(var(--eos-blue), 0.4);
+}
+[data-theme="eos"] .nous-node[aria-pressed="true"] { background: #112534; }

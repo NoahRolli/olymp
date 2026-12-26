@@ -2,7 +2,7 @@ export function NetworkCard({ interfaces }: { interfaces: Record<string, string>
   return (
     <div className="hud-card p-6 space-y-4 animate-fade-in">
       <h2 className="hud-title text-sm" style={{ color: 'var(--color-primary)' }}>
-        Network Interfaces
+        Schnittstellen von Olymp
       </h2>
 
       <div className="space-y-2">

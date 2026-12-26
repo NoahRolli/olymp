@@ -1,0 +1,69 @@
+/* Grundgerüst von Nous: Seitenleiste links, Inhalt rechts.
+   Nur Aufteilung, Farben kommen aus den Theme-Variablen. */
+
+.nous-shell { display: flex; min-height: 100vh; }
+
+.nous-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: none;
+  width: 232px; /* gleicher Wert wie SIDEBAR in App.tsx */
+  height: 100vh;
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--color-bg-base);
+  border-right: 1px solid var(--color-border);
+}
+.nous-side nav { display: flex; flex-direction: column; }
+
+.nous-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px; /* Touch auf dem Panel */
+  padding: 0 12px;
+  border: 1px solid transparent;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.nous-nav::before { content: ""; flex: none; width: 12px; height: 12px; }
+.nous-nav:hover { color: var(--color-text-primary); }
+.nous-nav[aria-current="page"] {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  background: var(--color-bg-elevated);
+  border-color: var(--color-border);
+}
+.nous-nav[aria-current="page"]::before { background: var(--color-primary); }
+
+.nous-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px clamp(16px, 3.5vw, 48px) 48px;
+}
+.nous-nodes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 24px; }
+
+.nous-node { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 24px; text-align: left; cursor: pointer; }
+/* Klasse doppelt, damit der Rand auch bei Hover bleibt */
+.nous-node.nous-node[aria-pressed="true"] { border-color: var(--color-warning); background: var(--color-bg-elevated); }
+
+.nous-nav:focus-visible, .nous-node:focus-visible, .hud-btn:focus-visible, .hud-tab:focus-visible {
+  outline: 2px solid var(--color-warning);
+  outline-offset: 2px;
+}
+
+/* Schmal: Navigation als umbrechende Leiste oben */
+@media (max-width: 767px) {
+  .nous-shell { flex-direction: column; }
+  .nous-side { position: static; width: auto; height: auto; gap: 12px; padding: 16px; border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .nous-side nav { flex-direction: row; flex-wrap: wrap; }
+  .nous-nav::before { display: none; }
+}

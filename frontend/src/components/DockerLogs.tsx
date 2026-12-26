@@ -13,7 +13,6 @@ interface LogsResponse {
 const TAIL = 200
 
 export function DockerLogs({ containers }: { containers: Container[] }) {
-  const [expanded, setExpanded] = useState(true)
   const [selected, setSelected] = useState<string | null>(null)
   const preRef = useRef<HTMLPreElement>(null)
   const stick = useRef(true)
@@ -24,15 +23,15 @@ export function DockerLogs({ containers }: { containers: Container[] }) {
     }
   }, [containers, selected])
 
-  // Nur abfragen, wenn aufgeklappt UND ein Container gewählt ist (zugeklappt = kein Polling)
-  const endpoint = expanded && selected
+  // Nur abfragen, wenn ein Container gewählt ist
+  const endpoint = selected
     ? `/docker/logs?name=${encodeURIComponent(selected)}&tail=${TAIL}`
     : null
   const { data, error } = useApi<LogsResponse>(endpoint, 3000)
 
   useEffect(() => {
     stick.current = true
-  }, [selected, expanded])
+  }, [selected])
 
   useEffect(() => {
     const el = preRef.current
@@ -47,28 +46,7 @@ export function DockerLogs({ containers }: { containers: Container[] }) {
 
   return (
     <div className="hud-card p-6">
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between"
-        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
-      >
-        <h2 className="hud-title text-base" style={{ margin: 0 }}>
-          <span style={{ color: 'var(--color-accent)', marginRight: '0.5rem' }}>≡</span>
-          Container Logs
-        </h2>
-        <span style={{
-          color: 'var(--color-text-muted)',
-          fontSize: '0.75rem',
-          fontFamily: 'var(--font-heading)',
-          transition: 'transform 0.2s',
-          transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-        }}>
-          ▼
-        </span>
-      </button>
-
-      {expanded && (
-        <div className="animate-fade-in" style={{ marginTop: '1.2rem' }}>
+        <div className="animate-fade-in">
           {containers.length === 0 ? (
             <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>
               Keine Container aktiv
@@ -107,9 +85,9 @@ export function DockerLogs({ containers }: { containers: Container[] }) {
                 style={{
                   background: 'var(--color-bg-deep)',
                   color: 'var(--color-text-primary)',
-                  fontSize: '0.7rem',
+                  fontSize: '0.8rem',
                   lineHeight: 1.5,
-                  maxHeight: '24rem',
+                  height: '60vh',
                   overflow: 'auto',
                   whiteSpace: 'pre-wrap',
                   overflowWrap: 'anywhere',
@@ -125,7 +103,6 @@ export function DockerLogs({ containers }: { containers: Container[] }) {
             </>
           )}
         </div>
-      )}
     </div>
   )
 }
