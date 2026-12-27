@@ -1,4 +1,4 @@
-// EosBackground — Boden mit Horizont für das Eos-Design (gleich wie in Pallas)
+// EosBackground — Boden mit weichem Horizont (ohne Strich) für das Eos-Design (gleich wie in Pallas)
 // Flacher Boden mit quadratischen Feldern in echter Perspektive, steht still.
 // Ein Punkt (i, j) auf dem Boden: i Felder nach rechts (X), j Felder nach hinten (Y).
 // Der Nullpunkt liegt unten links unter der Sidebar. Von dort laufen fünf Winkellinien
@@ -63,7 +63,6 @@ export function EosBackground({ sidebar = 0 }: { sidebar?: number }) {
       <svg className="eos-bg__floor" width={size.w} height={floorHeight}>
         <path d={path} />
       </svg>
-      <div className="eos-bg__horizon" style={{ bottom: floorHeight - 1 }} />
     </div>
   )
 }
