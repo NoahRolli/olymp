@@ -10,6 +10,10 @@ API_VERSION = "1.1.0"
 NODES_FILE = Path(os.getenv("NODES_FILE", "/etc/olymp/nodes.json"))
 NODE_STALE_SECONDS = 45
 
+# Wandpanel: bleibt 7 Tage angemeldet, weil Kleis davor die PIN oder Face ID verlangt.
+# Leer = kein Panel, alle Geräte gleich.
+PANEL_IP = os.getenv("PANEL_IP", "").strip()
+
 # Home Assistant nur über den eingeschränkten Caddy-Proxy (Token bleibt in Caddy)
 HA_PROXY_URL = os.getenv("HA_PROXY_URL", "http://caddy:8125")
 FAN_ENTITY = "switch.thoth_fan"

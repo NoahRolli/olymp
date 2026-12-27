@@ -22,6 +22,7 @@ from services.auth_service import (
     verify_tresor_token,
     AuthError,
 )
+from services.client_ip import get_client_ip
 
 # Bearer Token aus Authorization Header
 _bearer_scheme = HTTPBearer(auto_error=False)
@@ -83,7 +84,7 @@ async def require_dashboard(
         )
 
     try:
-        payload = verify_dashboard_token(token)
+        payload = verify_dashboard_token(token, get_client_ip(request))
         return payload
     except AuthError as e:
         raise HTTPException(
@@ -111,7 +112,7 @@ async def require_tresor(
         )
 
     try:
-        verify_dashboard_token(dashboard_token)
+        verify_dashboard_token(dashboard_token, get_client_ip(request))
     except AuthError:
         raise HTTPException(
             status_code=401,

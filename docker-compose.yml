@@ -8,6 +8,9 @@ services:
       - /mnt/tresor:/mnt/tresor
       - ./frontend-dist:/frontend:ro
       - /etc/olymp:/etc/olymp:ro
+    environment:
+      # Adresse des Wandpanels, steht in .env (leer = kein Panel)
+      - PANEL_IP=${PANEL_IP:-}
     privileged: false
     # Kein veröffentlichter Port: erreichbar nur über Caddy im Netz nous_edge
     networks:

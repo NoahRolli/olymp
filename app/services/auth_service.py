@@ -17,11 +17,14 @@ from typing import Optional
 import bcrypt
 import jwt
 
+from config import PANEL_IP
+
 # --- Konfiguration ---
 AUTH_FILE = Path("/etc/olymp/auth.json")
 
 # Token-Laufzeiten
 DASHBOARD_TOKEN_HOURS = 8       # Dashboard-Session: 8 Stunden
+PANEL_TOKEN_HOURS = 24 * 7      # Wandpanel: 7 Tage, gilt nur von dessen Adresse
 TRESOR_TOKEN_MINUTES = 15       # Tresor-Session: 15 Minuten (Bank-Standard)
 
 # Rate Limiting (in-memory, resets bei Container-Restart)
@@ -127,6 +130,14 @@ def _decode_token(token: str) -> dict:
 
 # --- Öffentliche API ---
 
+def is_panel(client_ip: str) -> bool:
+    return bool(PANEL_IP) and client_ip == PANEL_IP
+
+
+def dashboard_hours(client_ip: str) -> int:
+    return PANEL_TOKEN_HOURS if is_panel(client_ip) else DASHBOARD_TOKEN_HOURS
+
+
 def login_dashboard(password: str, client_ip: str) -> str:
     """
     Dashboard-Login (Stufe 1).
@@ -148,10 +159,14 @@ def login_dashboard(password: str, client_ip: str) -> str:
         )
 
     _clear_failed_attempts(client_ip)
+    return create_dashboard_token(client_ip)
 
+
+def create_dashboard_token(client_ip: str) -> str:
+    """Login-Token, nach dem Passwort oder einem Nachweis von Kleis"""
     return _create_token(
-        {"type": "dashboard", "scope": "dashboard"},
-        timedelta(hours=DASHBOARD_TOKEN_HOURS),
+        {"type": "dashboard", "scope": "dashboard", "panel": is_panel(client_ip)},
+        timedelta(hours=dashboard_hours(client_ip)),
     )
 
 
@@ -186,11 +201,14 @@ def unlock_tresor(password: str, client_ip: str) -> str:
     )
 
 
-def verify_dashboard_token(token: str) -> dict:
+def verify_dashboard_token(token: str, client_ip: str) -> dict:
     """Prüft ob ein Dashboard-Token gültig ist."""
     payload = _decode_token(token)
     if payload.get("type") != "dashboard":
         raise AuthError("Kein gültiger Dashboard-Token.")
+    # Das lange Panel-Token nützt auf keinem anderen Gerät etwas
+    if payload.get("panel") and not is_panel(client_ip):
+        raise AuthError("Ungültiger Token.")
     return payload
 
 

@@ -7,11 +7,15 @@ POST /api/auth/logout      → Logout (beide Sessions)
 GET  /api/auth/status      → Aktueller Auth-Status
 """
 
+from pathlib import Path
+
 from fastapi import APIRouter, Request, Response, HTTPException, Depends
 from pydantic import BaseModel, Field
 from typing import Optional
 
 from services.auth_service import (
+    create_dashboard_token,
+    dashboard_hours,
     login_dashboard,
     unlock_tresor,
     verify_dashboard_token,
@@ -22,6 +26,8 @@ from services.auth_service import (
     InvalidCredentialsError,
 )
 from middleware.auth import require_dashboard
+from services.client_ip import get_client_ip
+from services.kleis_grant import HEADER, valid_grant
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -57,13 +63,17 @@ COOKIE_SETTINGS = {
 }
 
 
-def _get_client_ip(request: Request) -> str:
-    """Extrahiert die Client-IP für Rate Limiting."""
-    # X-Forwarded-For für Reverse-Proxy, sonst direkte IP
-    forwarded = request.headers.get("X-Forwarded-For")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+KLEIS_KEY_FILE = Path("/etc/olymp/kleis-grant-nous.key")
+
+
+def _set_dashboard_cookie(response: Response, token: str, client_ip: str) -> None:
+    """Token als httponly Cookie setzen (nicht per JS auslesbar)"""
+    response.set_cookie(
+        key="olymp_token",
+        value=token,
+        max_age=dashboard_hours(client_ip) * 60 * 60,
+        **COOKIE_SETTINGS,
+    )
 
 
 # --- Endpoints ---
@@ -74,18 +84,12 @@ async def api_login(body: LoginRequest, request: Request, response: Response):
     Dashboard-Login (Stufe 1).
     Setzt httponly Cookie mit JWT-Token.
     """
-    client_ip = _get_client_ip(request)
+    client_ip = get_client_ip(request)
 
     try:
         token = login_dashboard(body.password, client_ip)
 
-        # Token als httponly Cookie setzen (nicht per JS auslesbar)
-        response.set_cookie(
-            key="olymp_token",
-            value=token,
-            max_age=8 * 60 * 60,  # 8 Stunden
-            **COOKIE_SETTINGS,
-        )
+        _set_dashboard_cookie(response, token, client_ip)
 
         return LoginResponse(success=True, message="Willkommen bei Nous.")
 
@@ -113,7 +117,7 @@ async def api_unlock_tresor(body: TresorUnlockRequest, request: Request, respons
     Erfordert aktive Dashboard-Session.
     Setzt separaten httponly Cookie (15 Min Timeout).
     """
-    client_ip = _get_client_ip(request)
+    client_ip = get_client_ip(request)
 
     try:
         token = unlock_tresor(body.password, client_ip)
@@ -153,7 +157,7 @@ async def api_logout(response: Response):
 
 
 @router.get("/status", response_model=AuthStatusResponse)
-async def api_auth_status(request: Request):
+async def api_auth_status(request: Request, response: Response):
     """
     Gibt den aktuellen Auth-Status zurück.
     Wird vom Frontend gepollt um Login-State zu prüfen.
@@ -163,10 +167,16 @@ async def api_auth_status(request: Request):
     authenticated = False
     if dashboard_token:
         try:
-            verify_dashboard_token(dashboard_token)
+            verify_dashboard_token(dashboard_token, get_client_ip(request))
             authenticated = True
         except AuthError:
             pass
+
+    # Wandpanel: Nachweis von Kleis gegen ein normales Login tauschen
+    client_ip = get_client_ip(request)
+    if not authenticated and valid_grant(request.headers.get(HEADER), "nous", KLEIS_KEY_FILE):
+        _set_dashboard_cookie(response, create_dashboard_token(client_ip), client_ip)
+        authenticated = True
 
     # Tresor-Status
     tresor_token = request.cookies.get("olymp_tresor")
