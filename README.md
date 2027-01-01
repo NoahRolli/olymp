@@ -3,6 +3,10 @@
 Shows the state of my self-hosted servers in one place: what is running, how
 busy each machine is, and why the fan just started.
 
+![Overview with three servers and the answer about the fan](docs/images/overview.png)
+
+*Pictures with sample values. The interface is in German.*
+
 Part of the [Nous home server](https://github.com/nous-infra/server-docs).
 The repository is called `olymp` because it started as the dashboard of a
 single server with that name.
@@ -16,6 +20,8 @@ single server with that name.
 - **Maintenance:** open updates and pending restarts
 - **File manager:** upload, download and preview on the encrypted SSD, behind a
   second password
+
+![Containers of all machines](docs/images/containers.png)
 
 ## How it works
 
