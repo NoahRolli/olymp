@@ -1,8 +1,25 @@
 import json
+import os
 import platform
 import socket
 import http.client
 import psutil
+
+
+def _networks() -> list[dict]:
+    """Netze für die Anzeige aus INVENTORY_NETWORKS ("Name=Adresse; Name=Adresse").
+    Adressen stehen nur in .env auf dem Server, nicht im Repo."""
+    result = []
+    for entry in os.environ.get("INVENTORY_NETWORKS", "").split(";"):
+        name, sep, ip = entry.partition("=")
+        if sep and name.strip() and ip.strip():
+            result.append({"name": name.strip(), "ip": ip.strip()})
+    return result
+
+
+def _ssh_port() -> int | None:
+    value = os.environ.get("INVENTORY_SSH_PORT", "").strip()
+    return int(value) if value.isdigit() else None
 
 
 def _docker_get(path: str) -> list | dict | None:
@@ -103,20 +120,13 @@ def get_inventory() -> dict:
 
     # Bekannte Host-Dienste (statisch, da wir systemctl nicht nutzen können)
     services = [
-        {"name": "SSH", "port": 2222, "status": "aktiv"},
+        {"name": "SSH", "port": _ssh_port(), "status": "aktiv"},
         {"name": "Docker", "port": None, "status": "aktiv"},
         {"name": "fail2ban", "port": None, "status": "aktiv"},
         {"name": "UFW Firewall", "port": None, "status": "aktiv"},
         {"name": "unattended-upgrades", "port": None, "status": "aktiv"},
         {"name": "DuckDNS (Cronjob)", "port": None, "status": "aktiv"},
         {"name": "WireGuard VPN", "port": 51820, "status": "via Aigis"},
-    ]
-
-    # Netzwerk – Host-IPs aus Docker-Netzwerk ableiten
-    interfaces = [
-        {"name": "eno1 (LAN)", "ip": "192.168.0.10"},
-        {"name": "WireGuard VPN", "ip": "192.168.2.0/24"},
-        {"name": "IoT-VLAN", "ip": "192.168.20.0/24"},
     ]
 
     return {
@@ -134,5 +144,5 @@ def get_inventory() -> dict:
         "containers": containers,
         "images": images,
         "services": services,
-        "interfaces": interfaces,
+        "interfaces": _networks(),
     }

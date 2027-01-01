@@ -11,6 +11,9 @@ services:
     environment:
       # Adresse des Wandpanels, steht in .env (leer = kein Panel)
       - PANEL_IP=${PANEL_IP:-}
+      # Nur für die Seite Inventar: "Name=Adresse; Name=Adresse" und SSH-Port, stehen in .env
+      - INVENTORY_NETWORKS=${INVENTORY_NETWORKS:-}
+      - INVENTORY_SSH_PORT=${INVENTORY_SSH_PORT:-}
     privileged: false
     # Kein veröffentlichter Port: erreichbar nur über Caddy im Netz nous_edge
     networks:
