@@ -6,9 +6,7 @@
   "sources": [
     "/mnt/tresor",
     "/etc/olymp",
-    "/home/prometheus/caddy",
-    "/home/prometheus/pallas/backend/journal/journal_key.salt",
-    "/home/prometheus/pallas/backend/journal/journal_password.hash"
+    "/home/prometheus/caddy"
   ],
   "optional": [
     "/home/prometheus/panoptes",
